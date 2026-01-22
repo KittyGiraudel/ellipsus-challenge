@@ -1,0 +1,87 @@
+import Typo from "typo-js"
+import { extractWords } from "./extractWords"
+
+export class SpellChecker {
+    private checker: Typo | null = null
+    private initialized = false
+
+    async initialize(): Promise<void> {
+        return new Promise((resolve, reject) => {
+            try {
+                // typo-js needs dictionary files to be accessible
+                // We've copied them to public/dictionaries/en_US/
+                // Use async loading with the correct path
+                let loadTimeout: NodeJS.Timeout
+
+                this.checker = new Typo("en_US", null, null, {
+                    dictionaryPath: "/dictionaries",
+                    asyncLoad: true,
+                    loadedCallback: (typo) => {
+                        clearTimeout(loadTimeout)
+
+                        // @ts-expect-error
+                        const dictionaryTable = typo.dictionaryTable
+
+                        // Verify the dictionary is actually loaded
+                        if (
+                            !typo ||
+                            !dictionaryTable ||
+                            Object.keys(dictionaryTable).length === 0
+                        ) {
+                            console.error("Dictionary loaded but appears to be empty")
+                            reject(new Error("Dictionary appears to be empty"))
+                            return
+                        }
+
+                        console.log(
+                            "Dictionary loaded successfully. Word count:",
+                            Object.keys(dictionaryTable).length,
+                        )
+
+                        this.checker = typo
+                        this.initialized = true
+                        resolve()
+                    },
+                })
+
+                // Set a timeout in case the dictionary doesn't load
+                loadTimeout = setTimeout(() => {
+                    reject(new Error("Dictionary loading timeout - files may not be accessible"))
+                }, 10000)
+            } catch (err) {
+                console.error("Error initializing spell checker:", err)
+                reject(new Error(`Failed to load dictionary: ${err}`))
+            }
+        })
+    }
+
+    isInitialized(): boolean {
+        return this.initialized
+    }
+
+    check(word: string): boolean {
+        if (!this.checker) {
+            console.log("Attempting to spell check but checker is not initialized")
+            return true // If not initialized, assume all words are correct
+        }
+        try {
+            const result = this.checker.check(word)
+            return result
+        } catch (err) {
+            console.error(`Error checking word "${word}":`, err)
+            return true // On error, assume word is correct to avoid false positives
+        }
+    }
+
+    suggest(word: string): string[] {
+        if (!this.checker) {
+            return []
+        }
+        return this.checker.suggest(word)
+    }
+
+    // Extract words from text, preserving their positions
+    extractWords(text: string): Array<{ word: string; start: number; end: number }> {
+        return extractWords(text)
+    }
+}
