@@ -50,6 +50,7 @@ export const SpellCheckExtension = Extension.create<SpellCheckOptions>({
                         // or we explicitly requested a refresh via transaction meta
                         const contentChanged =
                             tr.docChanged || value.enabled !== enabled || forceRecalculate
+
                         if (!contentChanged && value.decorations.find().length > 0) {
                             return { ...value, enabled }
                         }
@@ -66,18 +67,25 @@ export const SpellCheckExtension = Extension.create<SpellCheckOptions>({
 
                             words.forEach(({ word, start, end }) => {
                                 if (spellChecker.check(word)) return
+
                                 const from = pos + start
                                 const to = pos + end
                                 const key = `${word}-${from}-${to}`
+
                                 decorations.push(
                                     Decoration.inline(from, to, {
                                         class: "misspelled",
-                                        role: "button",
-                                        tabindex: "0",
+                                        // Metadata to handle the word inspect and dialog
                                         id: key,
                                         "data-word": word,
                                         "data-from": from.toString(),
                                         "data-to": to.toString(),
+                                        // Unfortunately, ProseMirror does not allow customizing
+                                        // what kind of element gets rendered, and since we need it
+                                        // to be accessible and usable with a keyboard, we add the
+                                        // necessary attributes.
+                                        role: "button",
+                                        tabindex: "0",
                                         "aria-label": `View suggestions for misspelled word “${word}”`,
                                     }),
                                 )
