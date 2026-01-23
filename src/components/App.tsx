@@ -1,13 +1,13 @@
 import { EditorContent, useEditor } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import { useCallback, useEffect, useMemo, useState } from "react"
-
-import { SpellCheckExtension } from "./extensions/SpellCheckExtension"
-import { type LanguageCode, SpellChecker } from "./utils/spellChecker"
-
-import "./App.css"
 import { useA11yDialog } from "react-a11y-dialog"
+
+import { SpellCheckExtension } from "../extensions/SpellCheckExtension"
+import { type LanguageCode, SpellChecker } from "../utils/spellChecker"
 import { Suggestions } from "./Suggestions"
+
+import "../styles/index.css"
 
 interface SelectedWord {
     word: string

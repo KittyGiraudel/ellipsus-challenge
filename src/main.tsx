@@ -1,6 +1,6 @@
 import React from "react"
 import ReactDOM from "react-dom/client"
-import App from "./App.tsx"
+import App from "./components/App.tsx"
 
 // biome-ignore lint/style/noNonNullAssertion: hard-coded in the HTML
 const root = document.getElementById("root")!
