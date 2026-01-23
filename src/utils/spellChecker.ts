@@ -1,7 +1,7 @@
 import Typo from "typo-js"
 import { extractWords } from "./extractWords"
 
-export type LanguageCode = "en_US" | "es_ES"
+export type LanguageCode = "en_US" | "es_ES" | "fr_FR"
 
 export class SpellChecker {
     private checker: Typo | null = null
