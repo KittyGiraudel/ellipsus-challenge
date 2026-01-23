@@ -52,7 +52,7 @@ body {
 @media (max-width: 600px) {
   .header {
     gap: 0.75rem;
-    align-items: stretch;
+    align-items: center;
     flex-direction: column;
   }
 }
