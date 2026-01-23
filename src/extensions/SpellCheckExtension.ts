@@ -3,12 +3,12 @@ import { Plugin, PluginKey } from "@tiptap/pm/state"
 import { Decoration, DecorationSet } from "@tiptap/pm/view"
 import type { SpellChecker } from "../utils/spellChecker"
 
-export interface SpellCheckOptions {
+export type SpellCheckOptions = {
     spellChecker: SpellChecker | null
     enabled: boolean
 }
 
-interface SpellCheckState {
+type SpellCheckState = {
     enabled: boolean
     decorations: DecorationSet
 }

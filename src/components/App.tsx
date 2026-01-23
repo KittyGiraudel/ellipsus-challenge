@@ -9,7 +9,7 @@ import { Editor } from "./Editor"
 import { Header } from "./Header"
 import { Suggestions } from "./Suggestions"
 
-export interface SelectedWord {
+export type SelectedWord = {
     word: string
     from: number
     to: number
