@@ -227,44 +227,44 @@ const App = () => {
     }
 
     return (
-        <div className="app">
-            <h1>Tiptap Spell Checker</h1>
-            <div className="controls">
-                <label className="spell-check-label">
-                    Language:
-                    <select
-                        className="spell-check-select"
-                        value={state.language}
-                        onChange={handleLanguageChange}
-                        disabled={state.status === "loading"}
-                    >
-                        <option value="none">No spellchecking</option>
-                        <option value="en_US">English (US)</option>
-                        <option value="es_ES">Spanish</option>
-                    </select>
-                </label>
-            </div>
-            <div className="main-content">
-                <div className="editor-container">
-                    {state.selectedWord && (
-                        // Unfortunately a bit of a ugly hack, as we cannot seem to be passing a
-                        // specific attribute to the inspected misspelled element, since it gets
-                        // re-rendered by the editor and loses whatever attribute we temporarily
-                        // set on it. The workaround is to render custom styles for its ID speci-
-                        // fically.
-                        <style>{`#${state.selectedWord.id} { outline-width: 100em; z-index: 1; }`}</style>
-                    )}
-                    <EditorContent editor={editor} />
+        <>
+            <header className="header">
+                <h1>Ellipsus Challenge</h1>
+                <div className="controls">
+                    <label className="spell-check-label">
+                        Language:
+                        <select
+                            className="spell-check-select"
+                            value={state.language}
+                            onChange={handleLanguageChange}
+                            disabled={state.status === "loading"}
+                        >
+                            <option value="none">No spellchecking</option>
+                            <option value="en_US">English (US)</option>
+                            <option value="es_ES">Spanish</option>
+                        </select>
+                    </label>
                 </div>
-
-                <Suggestions
-                    dialogAttr={dialogAttr}
-                    word={state.selectedWord?.word ?? ""}
-                    suggestions={state.suggestions}
-                    applySuggestion={applySuggestion}
-                />
+            </header>
+            <div className="editor-container">
+                {state.selectedWord && (
+                    // Unfortunately a bit of a ugly hack, as we cannot seem to be passing a
+                    // specific attribute to the inspected misspelled element, since it gets
+                    // re-rendered by the editor and loses whatever attribute we temporarily
+                    // set on it. The workaround is to render custom styles for its ID speci-
+                    // fically.
+                    <style>{`#${state.selectedWord.id} { outline-width: 100em; z-index: 1; }`}</style>
+                )}
+                <EditorContent editor={editor} />
             </div>
-        </div>
+
+            <Suggestions
+                dialogAttr={dialogAttr}
+                word={state.selectedWord?.word ?? ""}
+                suggestions={state.suggestions}
+                applySuggestion={applySuggestion}
+            />
+        </>
     )
 }
 
