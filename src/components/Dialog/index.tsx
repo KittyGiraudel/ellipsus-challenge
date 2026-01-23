@@ -1,6 +1,8 @@
 import type { useA11yDialog } from "react-a11y-dialog"
 import ReactDOM from "react-dom"
 
+import "./styles.css"
+
 export type Attributes = ReturnType<typeof useA11yDialog>[1]
 
 export type DialogProps = {

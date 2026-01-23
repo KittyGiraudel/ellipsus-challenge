@@ -1,0 +1,125 @@
+
+/**
+ * 1. Make the dialog container, and its child overlay spread across
+ *    the entire window.
+ */
+ .dialog-container,
+ .dialog-overlay {
+   position: fixed; /* 1 */
+   inset: 0; /* 1 */
+ }
+  
+ /**
+  * 1. Make sure the dialog container and all its descendants sits on
+  *    top of the rest of the page.
+  * 2. Make the dialog container a flex container to easily center the
+  *    dialog.
+  */
+ .dialog-container {
+   z-index: 2; /* 1 */
+   display: flex; /* 2 */
+ }
+ 
+ /**
+  * 1. Make sure the dialog container and all its descendants are not
+  *    visible and not focusable when it is hidden.
+  */
+ .dialog-container[aria-hidden='true'] {
+   display: none; /* 1 */
+ }
+ 
+ /**
+  * 1. Make the overlay look like an overlay.
+  */
+ .dialog-overlay {
+   background-color: rgb(43 46 56 / 0); /* 1 */
+   animation: fade-in 200ms both;
+ }
+ 
+ /**
+  * 1. Vertically and horizontally center the dialog in the page.
+  * 2. Make sure the dialog sits on top of the overlay.
+  * 3. Make sure the dialog has an opaque background.
+  * 4. Add an animation delay equal to the overlay animation duration to
+  *    wait for the overlay to appear before animation in the dialog.
+  */
+ .dialog-content {
+   --outer-spacing: 2em;
+   --inner-spacing: 1.5em;
+   margin: auto; /* 1 */
+   margin-right: var(--outer-spacing);
+   margin-bottom: var(--outer-spacing);
+   z-index: 2; /* 2 */
+   position: relative; /* 2 */
+   background-color: white; /* 3 */
+   border-radius: 8px;
+   padding: var(--inner-spacing);
+   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+   width: 100%;
+   max-width: 320px;
+   display: flex;
+   flex-direction: column;
+   animation: fade-in 300ms 150ms both, slide-up 300ms 50ms both; /* 4 */
+ }
+ 
+ @media (max-width: 600px) {
+   .dialog-content {
+     --outer-spacing: 0;
+     --inner-spacing: 1em;
+     border-radius: 0;
+     max-width: 100%;
+   }
+ }
+ 
+ .dialog-header {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   margin-bottom: 1em;
+   padding-bottom: 1em;
+   border-bottom: 1px solid #e0e0e0;
+ }
+ 
+ .dialog-title {
+   margin: 0;
+   font-size: 1.25em;
+   color: #333;
+   font-weight: 600;
+ }
+ 
+ .dialog-close {
+   --scale: 1.5em;
+   background: none;
+   border: none;
+   font-size: var(--scale);
+   line-height: 1;
+   cursor: pointer;
+   color: #666;
+   padding: 0;
+   width: var(--scale);
+   height: var(--scale);
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   border-radius: 4px;
+   transition: background-color 0.2s;
+ }
+ 
+ .dialog-close:hover {
+   background-color: #f0f0f0;
+ }
+ 
+ /* ---- Animations ---- */
+ @keyframes fade-in {
+   from {
+     opacity: 0;
+   }
+ }
+ 
+ @keyframes slide-up {
+   from {
+     transform: translateY(10%);
+   }
+ }
+ 
+ 

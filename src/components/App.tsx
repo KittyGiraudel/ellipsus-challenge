@@ -1,15 +1,15 @@
-import { EditorContent, useEditor } from "@tiptap/react"
+import { useEditor } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useA11yDialog } from "react-a11y-dialog"
 
 import { SpellCheckExtension } from "../extensions/SpellCheckExtension"
 import { type LanguageCode, SpellChecker } from "../utils/spellChecker"
+import { Editor } from "./Editor"
+import { Header } from "./Header"
 import { Suggestions } from "./Suggestions"
 
-import "../styles/index.css"
-
-interface SelectedWord {
+export interface SelectedWord {
     word: string
     from: number
     to: number
@@ -228,36 +228,14 @@ const App = () => {
 
     return (
         <>
-            <header className="header">
-                <h1>Ellipsus Challenge</h1>
-                <div className="controls">
-                    <label className="spell-check-label">
-                        Language:
-                        <select
-                            className="spell-check-select"
-                            value={state.language}
-                            onChange={handleLanguageChange}
-                            disabled={state.status === "loading"}
-                        >
-                            <option value="none">No spellchecking</option>
-                            <option value="en_US">English (US)</option>
-                            <option value="es_ES">Spanish</option>
-                            <option value="fr_FR">French</option>
-                        </select>
-                    </label>
-                </div>
-            </header>
-            <div className="editor-container">
-                {state.selectedWord && (
-                    // Unfortunately a bit of a ugly hack, as we cannot seem to be passing a
-                    // specific attribute to the inspected misspelled element, since it gets
-                    // re-rendered by the editor and loses whatever attribute we temporarily
-                    // set on it. The workaround is to render custom styles for its ID speci-
-                    // fically.
-                    <style>{`#${state.selectedWord.id} { outline-width: 100em; z-index: 1; }`}</style>
-                )}
-                <EditorContent editor={editor} />
-            </div>
+            <Header
+                title="Ellipsus Challenge"
+                value={state.language}
+                onChange={handleLanguageChange}
+                disabled={state.status === "loading"}
+            />
+
+            <Editor selectedWord={state.selectedWord} editor={editor} />
 
             <Suggestions
                 dialogAttr={dialogAttr}

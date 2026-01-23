@@ -1,0 +1,25 @@
+.spell-check-label {
+  align-items: center;
+  gap: 0.5em;
+  display: inline-flex;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(37, 29, 121, 0.12);
+  font-size: 0.85rem;
+  color: #4b4766;
+}
+
+.spell-check-select {
+  padding: 0.4rem 1.75rem 0.4rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(37, 29, 121, 0.2);
+  background-color: #f7f5ff;
+  color: #2b2740;
+  font-size: 0.9rem;
+}
+
+.spell-check-select:focus-visible {
+  outline: 2px solid #4331cf;
+  outline-offset: 2px;
+}

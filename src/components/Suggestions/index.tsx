@@ -1,4 +1,5 @@
-import { type Attributes, Dialog } from "./Dialog"
+import { type Attributes, Dialog } from "../Dialog"
+import "./styles.css"
 
 export type SuggestionsProps = {
     word: string

@@ -1,0 +1,58 @@
+.editor-container {
+  background: white;
+  width: 100%;
+  flex: 1;
+  min-width: 0;
+  border-radius: 1.25rem;
+  padding: 1.5rem;
+  box-shadow:
+    0 18px 45px rgba(7, 6, 44, 0.12),
+    0 0 0 1px rgba(44, 35, 161, 0.06);
+  min-height: 420px;
+}
+
+.ProseMirror {
+  outline: none;
+  min-height: 320px;
+  padding: 1.25rem 1.5rem;
+  color: #1f1b2e;
+  font-size: 1rem;
+  line-height: 1.7;
+  font-family: "Georgia", "Times New Roman", serif;
+}
+
+.ProseMirror p {
+  margin: 0.5em 0;
+}
+
+.ProseMirror p:first-child {
+  margin-top: 0;
+}
+
+
+/* ---- Misspelled marks ---- */
+.misspelled {
+  background-color: #ffcccc;
+  border-bottom: 2px solid #ff0000;
+  border-radius: 2px;
+  cursor: pointer;
+  position: relative;
+  transition: outline 750ms;
+  outline: 0 solid rgb(43 46 56 / 0.3);
+  outline-offset: 3px;
+  z-index: 1;
+}
+
+.misspelled:focus {
+  outline: 2px solid #646cff;
+  outline-offset: 2px;
+}
+
+.misspelled:hover {
+  background-color: #ffaaaa;
+}
+
+.misspelled[aria-expanded="true"] {
+  font-weight: bold;
+  font-size: 2Em;
+}
