@@ -21,6 +21,7 @@ body {
   display: flex;
   place-items: center;
   height: 100vh;
+  padding: 1em;
 }
 
 #root {
@@ -36,7 +37,14 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
+  margin-bottom: 1em;
+}
+
+@media (max-width: 600px) {
+  .header {
+    flex-direction: column;
+    gap: 0.5em;
+  }
 }
 
 h1 {
@@ -48,13 +56,13 @@ h1 {
 .controls {
   display: flex;
   justify-content: flex-end;
-  gap: 0.5rem;
+  gap: 0.5em;
 }
 
 .spell-check-label {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.5em;
 }
 
 .spell-check-select {
@@ -65,7 +73,7 @@ h1 {
 .editor-container {
   background: white;
   border-radius: 0.5em;
-  padding: 1rem;
+  padding: 1em;
   box-shadow: 0 0.1em 0.5em rgb(0 0 0 / 0.1);
   min-height: 400px;
   width: 100%;
@@ -76,14 +84,14 @@ h1 {
 .ProseMirror {
   outline: none;
   min-height: 300px;
-  padding: 1rem;
+  padding: 1em;
   color: #333;
   font-size: 16px;
   line-height: 1.6;
 }
 
 .ProseMirror p {
-  margin: 0.5rem 0;
+  margin: 0.5em 0;
 }
 
 .ProseMirror p:first-child {
@@ -100,7 +108,7 @@ h1 {
 }
 
 .suggestions-list li {
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.5em;
 }
 
 .suggestion-button {
@@ -108,10 +116,10 @@ h1 {
     background: #f8f9fa;
     border: 1px solid #e0e0e0;
     border-radius: 6px;
-    padding: 0.75rem 1rem;
+    padding: 0.75em 1em;
     text-align: left;
     cursor: pointer;
-    font-size: 1rem;
+    font-size: 1em;
     color: #333;
     transition: all 0.2s;
 }
@@ -130,7 +138,7 @@ h1 {
     color: #666;
     font-style: italic;
     text-align: center;
-    padding: 2rem 0;
+    padding: 2em 0;
 }
 
 /* ---- Spell Check Button ---- */
@@ -138,10 +146,10 @@ h1 {
     background: #646cff;
     color: white;
     border: none;
-    padding: 0.75rem 1.5rem;
+    padding: 0.75em 1.5em;
     border-radius: 6px;
     cursor: pointer;
-    font-size: 1rem;
+    font-size: 1em;
     font-weight: 500;
     transition: background-color 0.2s;
 }
@@ -226,61 +234,75 @@ h1 {
  * 1. Vertically and horizontally center the dialog in the page.
  * 2. Make sure the dialog sits on top of the overlay.
  * 3. Make sure the dialog has an opaque background.
+ * 4. Add an animation delay equal to the overlay animation duration to
+ *    wait for the overlay to appear before animation in the dialog.
  */
 .dialog-content {
+  --outer-spacing: 2em;
+  --inner-spacing: 1.5em;
   margin: auto; /* 1 */
-  margin-right: 2em;
-  margin-bottom: 2em;
+  margin-right: var(--outer-spacing);
+  margin-bottom: var(--outer-spacing);
   z-index: 2; /* 2 */
   position: relative; /* 2 */
   background-color: white; /* 3 */
   border-radius: 8px;
-  padding: 1.5rem;
+  padding: var(--inner-spacing);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  width: 320px;
+  width: 100%;
+  max-width: 320px;
   display: flex;
   flex-direction: column;
+  animation: fade-in 300ms 150ms both, slide-up 300ms 50ms both; /* 4 */
 }
 
-/**
- * 1. Add an animation delay equal to the overlay animation duration to
- *    wait for the overlay to appear before animation in the dialog.
- */
-.dialog-content {
-  animation: fade-in 300ms 150ms both, slide-up 300ms 50ms both; /* 1 */
+@media (max-width: 600px) {
+  .dialog-content {
+    --outer-spacing: 0;
+    --inner-spacing: 1em;
+    border-radius: 0;
+    max-width: 100%;
+  }
 }
 
 .dialog-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
-  padding-bottom: 1rem;
+  margin-bottom: 1em;
+  padding-bottom: 1em;
   border-bottom: 1px solid #e0e0e0;
 }
 
 .dialog-title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.25em;
   color: #333;
   font-weight: 600;
 }
 
 .dialog-close {
+  --scale: 2em;
   background: none;
   border: none;
-  font-size: 2rem;
+  font-size: var(--scale);
   line-height: 1;
   cursor: pointer;
   color: #666;
   padding: 0;
-  width: 2rem;
-  height: 2rem;
+  width: var(--scale);
+  height: var(--scale);
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 4px;
   transition: background-color 0.2s;
+}
+
+@media (max-width: 600px) {
+  .dialog-close {
+    --scale: 1.5em;
+  }
 }
 
 .dialog-close:hover {
