@@ -6,7 +6,10 @@
     "scripts": {
         "dev": "vite",
         "build": "tsc && vite build",
-        "preview": "vite preview"
+        "preview": "vite preview",
+        "test": "playwright test",
+        "test:ui": "playwright test --ui",
+        "test:headed": "playwright test --headed"
     },
     "dependencies": {
         "@tiptap/pm": "^2.1.13",
@@ -19,11 +22,13 @@
     },
     "devDependencies": {
         "@biomejs/biome": "2.3.11",
+        "@playwright/test": "^1.57.0",
         "@types/node": "^20.14.9",
         "@types/react": "^18.3.3",
         "@types/react-dom": "^18.3.0",
         "@types/typo-js": "^1.2.2",
         "@vitejs/plugin-react": "^4.3.1",
+        "playwright": "^1.57.0",
         "typescript": "^5.5.3",
         "vite": "^5.3.1"
     }
