@@ -2,7 +2,7 @@ import { useEditor } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useA11yDialog } from "react-a11y-dialog"
-
+import { Toaster, toast } from "sonner"
 import { SpellCheckExtension } from "../extensions/SpellCheckExtension"
 import { type LanguageCode, SpellChecker } from "../utils/spellChecker"
 import { Editor } from "./Editor"
@@ -212,10 +212,17 @@ const App = () => {
 
     const applySuggestion = useCallback(
         (replacement: string) => {
-            if (state.selectedWord) replaceWord(state.selectedWord, replacement)
+            if (state.selectedWord) {
+                replaceWord(state.selectedWord, replacement)
+
+                const undo = editor ? () => editor.commands.undo() : undefined
+                toast.success(`“${state.selectedWord.word}” was replaced with “${replacement}”.`, {
+                    action: undo ? { label: "Undo", onClick: undo } : undefined,
+                })
+            }
             hideDialog()
         },
-        [state.selectedWord, replaceWord, hideDialog],
+        [state.selectedWord, replaceWord, hideDialog, editor],
     )
 
     useEffect(() => {
@@ -228,6 +235,8 @@ const App = () => {
 
     return (
         <>
+            <Toaster position="bottom-left" richColors />
+
             <Header
                 title="Ellipsus Challenge"
                 value={state.language}
