@@ -15,7 +15,7 @@ export const Suggestions = ({
     handleReplaceWord: (suggestion: string) => void
 }) => {
     return (
-        <Dialog title={<>Suggestions for “{word}</>} attr={attr}>
+        <Dialog title={<>Suggestions for “{word}”</>} attr={attr}>
             {suggestions.length > 0 ? (
                 <ul className="suggestions-list">
                     {suggestions.map((suggestion, index) => (
