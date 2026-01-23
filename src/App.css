@@ -1,3 +1,4 @@
+/* ---- Core ---- */
 .app {
     width: 100%;
     max-width: 1400px;
@@ -23,6 +24,7 @@ h1 {
     margin-top: 2rem;
 }
 
+/* ---- Editor ---- */
 .editor-container {
     background: white;
     border-radius: 8px;
@@ -33,7 +35,28 @@ h1 {
     min-width: 0;
 }
 
+.ProseMirror {
+  outline: none;
+  min-height: 300px;
+  padding: 1rem;
+  color: #333;
+  font-size: 16px;
+  line-height: 1.6;
+}
 
+.ProseMirror p {
+  margin: 0.5rem 0;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  color: #adb5bd;
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+/* ---- Suggestions ---- */
 .suggestions-list {
     list-style: none;
     padding: 0;
@@ -76,27 +99,7 @@ h1 {
     padding: 2rem 0;
 }
 
-.ProseMirror {
-    outline: none;
-    min-height: 300px;
-    padding: 1rem;
-    color: #333;
-    font-size: 16px;
-    line-height: 1.6;
-}
-
-.ProseMirror p {
-    margin: 0.5rem 0;
-}
-
-.ProseMirror p.is-editor-empty:first-child::before {
-    color: #adb5bd;
-    content: attr(data-placeholder);
-    float: left;
-    height: 0;
-    pointer-events: none;
-}
-
+/* ---- Spell Check Button ---- */
 .spell-check-button {
     background: #646cff;
     color: white;
@@ -119,43 +122,54 @@ h1 {
     opacity: 0.6;
 }
 
+/* ---- Misspelled marks ---- */
 .misspelled {
     background-color: #ffcccc;
     border-bottom: 2px solid #ff0000;
+    border-radius: 2px;
     cursor: pointer;
     position: relative;
-    outline: none;
+    transition: outline 750ms;
+    outline: 0 solid rgb(43 46 56 / 0.3);
+    outline-offset: 3px;
+    z-index: 1;
 }
 
 .misspelled:focus {
     outline: 2px solid #646cff;
     outline-offset: 2px;
-    border-radius: 2px;
 }
 
 .misspelled:hover {
     background-color: #ffaaaa;
 }
 
+.misspelled[aria-expanded="true"] {
+    font-weight: bold;
+    font-size: 2Em;
+}
+
+/* ---- Dialog ---- */
+
 /**
  * 1. Make the dialog container, and its child overlay spread across
  *    the entire window.
  */
- .dialog-container,
- .dialog-overlay {
-   position: fixed; /* 1 */
-   inset: 0; /* 1 */
- }
+.dialog-container,
+.dialog-overlay {
+  position: fixed; /* 1 */
+  inset: 0; /* 1 */
+}
  
- /**
-  * 1. Make sure the dialog container and all its descendants sits on
-  *    top of the rest of the page.
-  * 2. Make the dialog container a flex container to easily center the
-  *    dialog.
-  */
- .dialog-container {
-   z-index: 2; /* 1 */
-   display: flex; /* 2 */
+/**
+ * 1. Make sure the dialog container and all its descendants sits on
+ *    top of the rest of the page.
+ * 2. Make the dialog container a flex container to easily center the
+ *    dialog.
+ */
+.dialog-container {
+  z-index: 2; /* 1 */
+  display: flex; /* 2 */
 }
 
 /**
@@ -169,8 +183,9 @@ h1 {
 /**
  * 1. Make the overlay look like an overlay.
  */
- .dialog-overlay {
-  background-color: rgb(43 46 56 / 0.3); /* 1 */
+.dialog-overlay {
+  background-color: rgb(43 46 56 / 0); /* 1 */
+  animation: fade-in 200ms both;
 }
 
 /**
@@ -178,14 +193,13 @@ h1 {
  * 2. Make sure the dialog sits on top of the overlay.
  * 3. Make sure the dialog has an opaque background.
  */
- .dialog-content {
+.dialog-content {
   margin: auto; /* 1 */
   margin-right: 2em;
   margin-bottom: 2em;
   z-index: 2; /* 2 */
   position: relative; /* 2 */
   background-color: white; /* 3 */
-
   border-radius: 8px;
   padding: 1.5rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -198,7 +212,7 @@ h1 {
  * 1. Add an animation delay equal to the overlay animation duration to
  *    wait for the overlay to appear before animation in the dialog.
  */
- .dialog-content {
+.dialog-content {
   animation: fade-in 300ms 150ms both, slide-up 300ms 50ms both; /* 1 */
 }
 
@@ -238,6 +252,8 @@ h1 {
 .dialog-close:hover {
   background-color: #f0f0f0;
 }
+
+/* ---- Animations ---- */
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -250,6 +266,3 @@ h1 {
   }
 }
 
-.dialog-overlay {
-  animation: fade-in 200ms both;
-}

@@ -13,6 +13,7 @@ interface SelectedWord {
     word: string
     from: number
     to: number
+    id: string
 }
 
 type LoadingState = {
@@ -106,6 +107,7 @@ const App = () => {
             const word = element.dataset.word
             const fromStr = element.dataset.from
             const toStr = element.dataset.to
+            const key = element.id
             if (!word || !fromStr || !toStr) return
 
             const from = parseInt(fromStr, 10)
@@ -114,12 +116,11 @@ const App = () => {
 
             setState((state) => ({
                 status: "ready",
-                selectedWord: { word, from, to },
+                selectedWord: { word, from, to, id: key },
                 suggestions: spellChecker.suggest(word),
                 isSpellCheckEnabled: state.isSpellCheckEnabled,
             }))
 
-            element.setAttribute("aria-expanded", "true")
             openDialog()
 
             if (event) {
@@ -244,6 +245,14 @@ const App = () => {
             </div>
             <div className="main-content">
                 <div className="editor-container">
+                    {state.selectedWord && (
+                        // Unfortunately a bit of a ugly hack, as we cannot seem to be passing a
+                        // specific attribute to the inspected misspelled element, since it gets
+                        // re-rendered by the editor and loses whatever attribute we temporarily
+                        // set on it. The workaround is to render custom styles for its ID speci-
+                        // fically.
+                        <style>{`#${state.selectedWord.id} { outline-width: 100em; z-index: 1; }`}</style>
+                    )}
                     <EditorContent editor={editor} />
                 </div>
 

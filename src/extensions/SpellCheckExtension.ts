@@ -65,11 +65,13 @@ export const SpellCheckExtension = Extension.create<SpellCheckOptions>({
                                 if (spellChecker.check(word)) return
                                 const from = pos + start
                                 const to = pos + end
+                                const key = `${word}-${from}-${to}`
                                 decorations.push(
                                     Decoration.inline(from, to, {
                                         class: "misspelled",
                                         role: "button",
                                         tabindex: "0",
+                                        id: key,
                                         "data-word": word,
                                         "data-from": from.toString(),
                                         "data-to": to.toString(),
