@@ -1,17 +1,15 @@
 import type { useA11yDialog } from "react-a11y-dialog"
 import ReactDOM from "react-dom"
 
-type Attributes = ReturnType<typeof useA11yDialog>[1]
+export type Attributes = ReturnType<typeof useA11yDialog>[1]
 
-export const Dialog = ({
-    title,
-    attr,
-    children,
-}: {
+export type DialogProps = {
     title: React.ReactNode
     attr: Attributes
     children: React.ReactNode
-}) => {
+}
+
+export const Dialog = ({ title, attr, children }: DialogProps) => {
     const dialog = ReactDOM.createPortal(
         <div {...attr.container} className="dialog-container">
             <div {...attr.overlay} className="dialog-overlay" />

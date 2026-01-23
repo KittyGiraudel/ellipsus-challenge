@@ -1,6 +1,6 @@
 import { EditorContent, useEditor } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { SpellCheckExtension } from "./extensions/SpellCheckExtension"
 import { SpellChecker } from "./utils/spellChecker"
@@ -15,95 +15,154 @@ interface SelectedWord {
     to: number
 }
 
-function App() {
-    const [spellChecker] = useState(() => new SpellChecker())
-    const [isSpellCheckEnabled, setIsSpellCheckEnabled] = useState(false)
-    const [status, setStatus] = useState<"loading" | "ready" | "error">("loading")
-    const [selectedWord, setSelectedWord] = useState<SelectedWord | null>(null)
-    const [suggestions, setSuggestions] = useState<string[]>([])
+type LoadingState = {
+    status: "loading"
+    selectedWord: null
+    suggestions: []
+    isSpellCheckEnabled: false
+}
 
-    const [instance, attr] = useA11yDialog({ id: "suggestions" })
+type ReadyState = {
+    status: "ready"
+    selectedWord: SelectedWord | null
+    suggestions: string[]
+    isSpellCheckEnabled: boolean
+}
+
+type ErrorState = {
+    status: "error"
+    selectedWord: null
+    suggestions: []
+    isSpellCheckEnabled: false
+    error: Error
+}
+
+const DEFAULT_EDITOR_CONTENT =
+    "<p>Hello, this is a test. Try typing some misspelled words like “helo” or “wrld”.</p>"
+
+const App = () => {
+    const [state, setState] = useState<LoadingState | ReadyState | ErrorState>({
+        status: "loading",
+        selectedWord: null,
+        suggestions: [],
+        isSpellCheckEnabled: false,
+    })
+    const [spellChecker] = useState(() => new SpellChecker())
+    const [dialog, dialogAttr] = useA11yDialog({ id: "suggestions" })
 
     const editor = useEditor({
         extensions: [
             StarterKit,
-            SpellCheckExtension.configure({
-                spellChecker,
-                enabled: isSpellCheckEnabled,
-            }),
+            SpellCheckExtension.configure({ spellChecker, enabled: state.isSpellCheckEnabled }),
         ],
-        content:
-            "<p>Hello, this is a test. Try typing some misspelled words like “helo” or “wrld”.</p>",
+        content: DEFAULT_EDITOR_CONTENT,
     })
+    const extension = useMemo(
+        () => editor?.extensionManager.extensions.find((ext) => ext.name === "spellCheck"),
+        [editor],
+    )
+
+    const isEnabled = useMemo(() => {
+        return editor && state.isSpellCheckEnabled && spellChecker.isInitialized()
+    }, [state.isSpellCheckEnabled, editor, spellChecker.isInitialized])
+
+    const openDialog = useCallback(() => {
+        if (dialog) dialog.show()
+        else console.warn("Dialog instance not found for `openDialog`.")
+    }, [dialog])
+
+    const hideDialog = useCallback(() => {
+        if (dialog) dialog.hide()
+        else console.warn("Dialog instance not found for `hideDialog`.")
+    }, [dialog])
 
     useEffect(() => {
-        setStatus("loading")
+        setState({
+            status: "loading",
+            selectedWord: null,
+            suggestions: [],
+            isSpellCheckEnabled: false,
+        })
+
         spellChecker
             .initialize()
-            .then(() => setStatus("ready"))
+            .then(() => setState((state) => ({ ...state, status: "ready" })))
             .catch((err) => {
                 console.error("Failed to initialize spell checker:", err)
-                setStatus("error")
+                setState({
+                    status: "error",
+                    selectedWord: null,
+                    suggestions: [],
+                    isSpellCheckEnabled: false,
+                    error: err as Error,
+                })
             })
     }, [spellChecker])
 
     // Helper function to handle misspelled word activation
-    const activateMisspelledWord = useCallback(
-        (misspelledElement: HTMLElement, event?: MouseEvent | KeyboardEvent) => {
+    const inspectWord = useCallback(
+        (element: HTMLElement, event?: MouseEvent | KeyboardEvent) => {
             // Get the word and position from data attributes
-            const word = misspelledElement.dataset.word
-            const fromStr = misspelledElement.dataset.from
-            const toStr = misspelledElement.dataset.to
+            const word = element.dataset.word
+            const fromStr = element.dataset.from
+            const toStr = element.dataset.to
             if (!word || !fromStr || !toStr) return
 
             const from = parseInt(fromStr, 10)
             const to = parseInt(toStr, 10)
             if (Number.isNaN(from) || Number.isNaN(to)) return
 
-            const wordSuggestions = spellChecker.suggest(word)
-            setSelectedWord({ word, from, to })
-            setSuggestions(wordSuggestions)
-            instance?.show()
+            setState((state) => ({
+                status: "ready",
+                selectedWord: { word, from, to },
+                suggestions: spellChecker.suggest(word),
+                isSpellCheckEnabled: state.isSpellCheckEnabled,
+            }))
+
+            element.setAttribute("aria-expanded", "true")
+            openDialog()
 
             if (event) {
                 event.preventDefault()
                 event.stopPropagation()
             }
         },
-        [instance, spellChecker],
+        [openDialog, spellChecker],
     )
+
+    const resetInspection = useCallback(() => {
+        setState((state) => ({
+            status: "ready",
+            selectedWord: null,
+            suggestions: [],
+            isSpellCheckEnabled: state.isSpellCheckEnabled,
+        }))
+        document.querySelector(".misspelled")?.removeAttribute("aria-expanded")
+    }, [])
 
     // Delegated click and keyboard handlers for .misspelled elements
     useEffect(() => {
-        if (!editor || !isSpellCheckEnabled || !spellChecker.isInitialized()) return
+        if (!isEnabled) return
 
         const handleClick = (event: MouseEvent) => {
             const target = event.target as HTMLElement
+            const element = target.closest(".misspelled") as HTMLElement | null
+            if (!element) return
 
-            // Find the .misspelled element (could be the target or a parent)
-            const misspelledElement = target.closest(".misspelled") as HTMLElement | null
-            if (!misspelledElement) return
-
-            activateMisspelledWord(misspelledElement, event)
+            inspectWord(element, event)
         }
 
         const handleKeyDown = (event: KeyboardEvent) => {
-            // Handle keyboard activation (Enter and Space)
-            if (event.key !== "Enter" && event.key !== " ") {
-                return
-            }
+            if (event.key !== "Enter" && event.key !== " ") return
 
             const target = event.target as HTMLElement
-            const misspelledElement = target.closest(".misspelled") as HTMLElement | null
+            const element = target.closest(".misspelled") as HTMLElement | null
+            if (!element) return
 
-            if (!misspelledElement) {
-                return
-            }
-
-            activateMisspelledWord(misspelledElement, event)
+            inspectWord(element, event)
         }
 
-        const editorElement = editor.view.dom
+        const editorElement = editor?.view.dom as HTMLElement
         editorElement.addEventListener("click", handleClick, true)
         editorElement.addEventListener("keydown", handleKeyDown, true)
 
@@ -111,46 +170,56 @@ function App() {
             editorElement.removeEventListener("click", handleClick, true)
             editorElement.removeEventListener("keydown", handleKeyDown, true)
         }
-    }, [editor, isSpellCheckEnabled, spellChecker, activateMisspelledWord])
+    }, [isEnabled, editor, inspectWord])
 
-    const handleToggleSpellCheck = () => {
-        const newState = !isSpellCheckEnabled
-        setIsSpellCheckEnabled(newState)
-
-        // Clear selection when disabling
-        if (!newState) {
-            instance?.hide()
-        }
-
-        // Update extension options and force update
-        if (editor) {
-            const spellCheckExt = editor.extensionManager.extensions.find(
-                (ext) => ext.name === "spellCheck",
-            )
-            if (spellCheckExt) spellCheckExt.options.enabled = newState
-
+    const updateExtension = useCallback(
+        (newIsSpellCheckEnabled: boolean) => {
+            if (extension) extension.options.enabled = newIsSpellCheckEnabled
+            if (!editor) return
             const { tr } = editor.state
             tr.setMeta("spellCheck", true)
             editor.view.dispatch(tr)
-        }
-    }
+        },
+        [editor, extension],
+    )
 
-    const handleReplaceWord = (replacement: string) => {
-        if (!editor || !selectedWord) return
+    const handleToggleSpellCheck = useCallback(() => {
+        const newIsSpellCheckEnabled = !state.isSpellCheckEnabled
 
-        const { from, to } = selectedWord
-        editor.chain().focus().setTextSelection({ from, to }).insertContent(replacement).run()
-        instance?.hide()
-    }
+        // Clear selection when disabling
+        if (!newIsSpellCheckEnabled) hideDialog()
+
+        // Update extension options and force update
+        updateExtension(newIsSpellCheckEnabled)
+
+        // Update state
+        setState((state) => ({
+            ...state,
+            status: "ready",
+            isSpellCheckEnabled: newIsSpellCheckEnabled,
+        }))
+    }, [hideDialog, state.isSpellCheckEnabled, updateExtension])
+
+    const replaceWord = useCallback(
+        (selectedWord: SelectedWord, replacement: string) => {
+            if (!editor) return
+            const { from, to } = selectedWord
+            editor.chain().focus().setTextSelection({ from, to }).insertContent(replacement).run()
+        },
+        [editor],
+    )
+
+    const applySuggestion = useCallback(
+        (replacement: string) => {
+            if (state.selectedWord) replaceWord(state.selectedWord, replacement)
+            hideDialog()
+        },
+        [state.selectedWord, replaceWord, hideDialog],
+    )
 
     useEffect(() => {
-        if (instance) {
-            instance.on("hide", () => {
-                setSelectedWord(null)
-                setSuggestions([])
-            })
-        }
-    }, [instance])
+        dialog?.on("hide", resetInspection)
+    }, [dialog, resetInspection])
 
     if (!editor) {
         return null
@@ -164,13 +233,13 @@ function App() {
                     type="button"
                     className="spell-check-button"
                     onClick={handleToggleSpellCheck}
-                    disabled={status !== "ready"}
+                    disabled={state.status !== "ready"}
                     style={{
-                        background: isSpellCheckEnabled ? "#4caf50" : "#f44336",
+                        background: isEnabled ? "#4caf50" : "#f44336",
                         marginLeft: "0.5rem",
                     }}
                 >
-                    {isSpellCheckEnabled ? "Disable" : "Enable"} Highlighting
+                    {isEnabled ? "Disable" : "Enable"} Highlighting
                 </button>
             </div>
             <div className="main-content">
@@ -179,10 +248,10 @@ function App() {
                 </div>
 
                 <Suggestions
-                    attr={attr}
-                    word={selectedWord?.word ?? ""}
-                    suggestions={suggestions}
-                    handleReplaceWord={handleReplaceWord}
+                    dialogAttr={dialogAttr}
+                    word={state.selectedWord?.word ?? ""}
+                    suggestions={state.suggestions}
+                    applySuggestion={applySuggestion}
                 />
             </div>
         </div>
