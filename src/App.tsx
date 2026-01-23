@@ -3,7 +3,7 @@ import StarterKit from "@tiptap/starter-kit"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { SpellCheckExtension } from "./extensions/SpellCheckExtension"
-import { SpellChecker } from "./utils/spellChecker"
+import { type LanguageCode, SpellChecker } from "./utils/spellChecker"
 
 import "./App.css"
 import { useA11yDialog } from "react-a11y-dialog"
@@ -20,52 +20,50 @@ type LoadingState = {
     status: "loading"
     selectedWord: null
     suggestions: []
-    isSpellCheckEnabled: false
+    language: "none"
 }
 
 type ReadyState = {
     status: "ready"
     selectedWord: SelectedWord | null
     suggestions: string[]
-    isSpellCheckEnabled: boolean
+    language: LanguageCode | "none"
 }
 
 type ErrorState = {
     status: "error"
     selectedWord: null
     suggestions: []
-    isSpellCheckEnabled: false
+    language: "none"
     error: Error
 }
 
 const DEFAULT_EDITOR_CONTENT =
     "<p>Hello, this is a test. Try typing some misspelled words like “helo” or “wrld”.</p>"
 
+const INITIAL_STATE: ReadyState = {
+    status: "ready",
+    selectedWord: null,
+    suggestions: [],
+    language: "none",
+}
+
 const App = () => {
-    const [state, setState] = useState<LoadingState | ReadyState | ErrorState>({
-        status: "loading",
-        selectedWord: null,
-        suggestions: [],
-        isSpellCheckEnabled: false,
-    })
+    const [state, setState] = useState<LoadingState | ReadyState | ErrorState>(INITIAL_STATE)
     const [spellChecker] = useState(() => new SpellChecker())
     const [dialog, dialogAttr] = useA11yDialog({ id: "suggestions" })
 
     const editor = useEditor({
-        extensions: [
-            StarterKit,
-            SpellCheckExtension.configure({ spellChecker, enabled: state.isSpellCheckEnabled }),
-        ],
+        extensions: [StarterKit, SpellCheckExtension.configure({ spellChecker, enabled: false })],
         content: DEFAULT_EDITOR_CONTENT,
     })
     const extension = useMemo(
         () => editor?.extensionManager.extensions.find((ext) => ext.name === "spellCheck"),
         [editor],
     )
-
     const isEnabled = useMemo(() => {
-        return editor && state.isSpellCheckEnabled && spellChecker.isInitialized()
-    }, [state.isSpellCheckEnabled, editor, spellChecker.isInitialized])
+        return Boolean(editor) && spellChecker.isInitialized() && state.language !== "none"
+    }, [editor, spellChecker, state.language])
 
     const openDialog = useCallback(() => {
         if (dialog) dialog.show()
@@ -76,29 +74,6 @@ const App = () => {
         if (dialog) dialog.hide()
         else console.warn("Dialog instance not found for `hideDialog`.")
     }, [dialog])
-
-    useEffect(() => {
-        setState({
-            status: "loading",
-            selectedWord: null,
-            suggestions: [],
-            isSpellCheckEnabled: false,
-        })
-
-        spellChecker
-            .initialize()
-            .then(() => setState((state) => ({ ...state, status: "ready" })))
-            .catch((err) => {
-                console.error("Failed to initialize spell checker:", err)
-                setState({
-                    status: "error",
-                    selectedWord: null,
-                    suggestions: [],
-                    isSpellCheckEnabled: false,
-                    error: err as Error,
-                })
-            })
-    }, [spellChecker])
 
     // Helper function to handle misspelled word activation
     const inspectWord = useCallback(
@@ -118,7 +93,7 @@ const App = () => {
                 status: "ready",
                 selectedWord: { word, from, to, id: key },
                 suggestions: spellChecker.suggest(word),
-                isSpellCheckEnabled: state.isSpellCheckEnabled,
+                language: state.language,
             }))
 
             openDialog()
@@ -136,7 +111,7 @@ const App = () => {
             status: "ready",
             selectedWord: null,
             suggestions: [],
-            isSpellCheckEnabled: state.isSpellCheckEnabled,
+            language: state.language,
         }))
         document.querySelector(".misspelled")?.removeAttribute("aria-expanded")
     }, [])
@@ -174,8 +149,8 @@ const App = () => {
     }, [isEnabled, editor, inspectWord])
 
     const updateExtension = useCallback(
-        (newIsSpellCheckEnabled: boolean) => {
-            if (extension) extension.options.enabled = newIsSpellCheckEnabled
+        (enabled: boolean) => {
+            if (extension) extension.options.enabled = enabled
             if (!editor) return
             const { tr } = editor.state
             tr.setMeta("spellCheck", true)
@@ -184,22 +159,47 @@ const App = () => {
         [editor, extension],
     )
 
-    const handleToggleSpellCheck = useCallback(() => {
-        const newIsSpellCheckEnabled = !state.isSpellCheckEnabled
+    const handleLanguageChange = useCallback(
+        async (event: React.ChangeEvent<HTMLSelectElement>) => {
+            const value = event.target.value as LanguageCode | "none"
 
-        // Clear selection when disabling
-        if (!newIsSpellCheckEnabled) hideDialog()
+            if (value === "none") {
+                hideDialog()
+                updateExtension(false)
+                return setState((state) => ({
+                    ...state,
+                    status: "ready",
+                    language: "none",
+                    selectedWord: null,
+                    suggestions: [],
+                }))
+            }
 
-        // Update extension options and force update
-        updateExtension(newIsSpellCheckEnabled)
+            setState({
+                status: "loading",
+                selectedWord: null,
+                suggestions: [],
+                language: "none",
+            })
 
-        // Update state
-        setState((state) => ({
-            ...state,
-            status: "ready",
-            isSpellCheckEnabled: newIsSpellCheckEnabled,
-        }))
-    }, [hideDialog, state.isSpellCheckEnabled, updateExtension])
+            try {
+                await spellChecker.setLanguage(value)
+                setState((state) => ({ ...state, status: "ready", language: value }))
+                updateExtension(true)
+            } catch (err) {
+                console.error("Failed to change spell check language:", err)
+                setState({
+                    status: "error",
+                    selectedWord: null,
+                    suggestions: [],
+                    language: "none",
+                    error: err as Error,
+                })
+                updateExtension(false)
+            }
+        },
+        [hideDialog, spellChecker, updateExtension],
+    )
 
     const replaceWord = useCallback(
         (selectedWord: SelectedWord, replacement: string) => {
@@ -230,18 +230,19 @@ const App = () => {
         <div className="app">
             <h1>Tiptap Spell Checker</h1>
             <div className="controls">
-                <button
-                    type="button"
-                    className="spell-check-button"
-                    onClick={handleToggleSpellCheck}
-                    disabled={state.status !== "ready"}
-                    style={{
-                        background: isEnabled ? "#4caf50" : "#f44336",
-                        marginLeft: "0.5rem",
-                    }}
-                >
-                    {isEnabled ? "Disable" : "Enable"} Highlighting
-                </button>
+                <label className="spell-check-label">
+                    Language:
+                    <select
+                        className="spell-check-select"
+                        value={state.language}
+                        onChange={handleLanguageChange}
+                        disabled={state.status === "loading"}
+                    >
+                        <option value="none">No spellchecking</option>
+                        <option value="en_US">English (US)</option>
+                        <option value="es_ES">Spanish</option>
+                    </select>
+                </label>
             </div>
             <div className="main-content">
                 <div className="editor-container">

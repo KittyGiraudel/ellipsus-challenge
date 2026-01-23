@@ -1,25 +1,31 @@
 import Typo from "typo-js"
 import { extractWords } from "./extractWords"
 
+export type LanguageCode = "en_US" | "es_ES"
+
 export class SpellChecker {
     private checker: Typo | null = null
     private initialized = false
+    private language: LanguageCode | null = null
 
-    async initialize(): Promise<void> {
+    async initialize(language: LanguageCode): Promise<void> {
+        this.language = language
+        this.initialized = false
+
         return new Promise((resolve, reject) => {
             try {
                 // typo-js needs dictionary files to be accessible
-                // We've copied them to public/dictionaries/en_US/
+                // We've copied them to public/dictionaries/<LANGUAGE_CODE>/
                 // Use async loading with the correct path
                 let loadTimeout: NodeJS.Timeout
 
-                this.checker = new Typo("en_US", null, null, {
+                this.checker = new Typo(language, null, null, {
                     dictionaryPath: "/dictionaries",
                     asyncLoad: true,
                     loadedCallback: (typo) => {
                         clearTimeout(loadTimeout)
 
-                        // @ts-expect-error
+                        // @ts-expect-error (poorly typed)
                         const dictionaryTable = typo.dictionaryTable
 
                         // Verify the dictionary is actually loaded
@@ -34,7 +40,7 @@ export class SpellChecker {
                         }
 
                         console.log(
-                            "Dictionary loaded successfully. Word count:",
+                            `Dictionary (${language}) loaded successfully. Word count:`,
                             Object.keys(dictionaryTable).length,
                         )
 
@@ -57,6 +63,18 @@ export class SpellChecker {
 
     isInitialized(): boolean {
         return this.initialized
+    }
+
+    getLanguage(): LanguageCode | null {
+        return this.language
+    }
+
+    async setLanguage(language: LanguageCode): Promise<void> {
+        if (this.language === language && this.initialized) {
+            return
+        }
+
+        await this.initialize(language)
     }
 
     check(word: string): boolean {

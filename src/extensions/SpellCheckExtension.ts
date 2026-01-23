@@ -40,13 +40,16 @@ export const SpellCheckExtension = Extension.create<SpellCheckOptions>({
                     apply(tr, value): SpellCheckState {
                         // Update enabled state from extension options
                         const enabled = extension.options.enabled
+                        const forceRecalculate = Boolean(tr.getMeta("spellCheck"))
 
                         if (!enabled || !spellChecker || !spellChecker.isInitialized()) {
                             return { enabled, decorations: DecorationSet.empty }
                         }
 
-                        // Only recalculate if content changed or enabled state changed
-                        const contentChanged = tr.docChanged || value.enabled !== enabled
+                        // Only recalculate if content changed, enabled state changed,
+                        // or we explicitly requested a refresh via transaction meta
+                        const contentChanged =
+                            tr.docChanged || value.enabled !== enabled || forceRecalculate
                         if (!contentChanged && value.decorations.find().length > 0) {
                             return { ...value, enabled }
                         }

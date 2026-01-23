@@ -4,10 +4,9 @@ A lightweight React application featuring a Tiptap editor with spell checking fu
 
 ## Features
 
-- **Spell Check Button**: Click to check and highlight misspelled words in the editor
+- **Language Selector**: Choose between no spellchecking and multiple dictionaries
 - **Visual Highlighting**: Misspelled words are highlighted with a red background and underline
-- **English Dictionary**: Uses Hunspell (via nspell) with English dictionary support
-- **Toggle Highlighting**: Enable/disable spell check highlighting
+- **Dictionaries**: Uses Hunspell dictionaries (via `typo-js`) with English (US) and Spanish support
 
 ## Getting Started
 
@@ -40,19 +39,30 @@ npm run build
 ## Usage
 
 1. Type or paste text into the editor
-2. Click the "Spell Check" button to check for misspelled words
+2. Use the language selector to pick:
+   - "No spellchecking" to disable highlighting
+   - "English (US)" or "Spanish" to enable spellchecking
 3. Misspelled words will be highlighted in red
-4. Use the toggle button to enable/disable highlighting
 
 ## Implementation Details
 
-- **Spell Checker**: Uses `typo-js` library with built-in English (en_US) dictionary for spell checking
+- **Spell Checker**: Uses `typo-js` library and Hunspell dictionaries loaded from `public/dictionaries`
 - **Tiptap Extension**: Custom extension that uses ProseMirror decorations to highlight misspelled words
 - **Word Extraction**: Extracts words using regex pattern matching to identify misspelled words
+
+The dictionaries are organized under:
+
+- `public/dictionaries/en_US` for the English (US) dictionary
+- `public/dictionaries/es_ES` for a small demo Spanish dictionary
+
+To add another language:
+
+1. Create a new directory under `public/dictionaries/<LANG_CODE>`
+2. Add matching `<LANG_CODE>.aff` and `<LANG_CODE>.dic` files
+3. Extend the `LanguageCode` union in `spellChecker.ts` and add an `<option>` in the language selector in `App.tsx`
 
 ## Future Enhancements
 
 - Right-click context menu with spelling suggestions
-- Support for multiple languages/dictionaries
 - Real-time spell checking as you type
 - Custom dictionary support
