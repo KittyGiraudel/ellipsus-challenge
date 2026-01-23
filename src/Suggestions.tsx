@@ -17,6 +17,7 @@ export const Suggestions = ({
         {suggestions.length > 0 ? (
             <ul className="suggestions-list">
                 {suggestions.map((suggestion, index) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: fine
                     <li key={suggestion + index}>
                         <button
                             type="button"
